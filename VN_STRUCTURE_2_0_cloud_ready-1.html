@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VN Structure</title>
+<style>
+:root{--bg:#0b1420;--panel:#111f2e;--panel2:#182a3b;--line:#293d50;--text:#edf3f7;--muted:#9aafbf;--mint:#9bd5c2;--mint2:#244b43;--gold:#e8c98a;--red:#e58e8e}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 80% 0%,#183044 0,transparent 32%),var(--bg);color:var(--text);font:15px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+button,input,textarea,select{font:inherit}button{cursor:pointer;border:0;border-radius:11px;padding:11px 15px;background:var(--mint);color:#10221e;font-weight:700}button.secondary{background:#24384a;color:var(--text);border:1px solid var(--line)}button.ghost{background:transparent;color:var(--muted);border:1px solid var(--line)}button.danger{background:#4a2930;color:#ffd9d9}
+header{position:sticky;top:0;z-index:5;background:#0b1420ed;backdrop-filter:blur(12px);border-bottom:1px solid var(--line);padding:13px max(18px,calc((100% - 1120px)/2));display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{display:flex;align-items:center;gap:11px;font-weight:800;letter-spacing:.08em}.logo{width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,#315e53,#172d35);display:grid;place-items:center;color:var(--mint);font-size:20px}
+nav{display:flex;gap:7px;flex-wrap:wrap}nav button{background:transparent;color:var(--muted);padding:9px 12px}nav button.active,nav button:hover{background:var(--panel2);color:var(--mint)}
+main{max-width:1120px;margin:28px auto;padding:0 18px 60px}.hero{border:1px solid var(--line);border-radius:22px;padding:28px;background:linear-gradient(120deg,#142b3a,#13202d 65%,#203c3b);position:relative;overflow:hidden}.eyebrow{color:var(--mint);font-size:11px;letter-spacing:.18em;font-weight:800}.hero h1{font-size:clamp(29px,5vw,48px);line-height:1.08;margin:10px 0}.hero p{color:#b4c5d1;max-width:620px;margin:0 0 20px}.hero:after{content:"越";position:absolute;right:5%;top:-40px;font-size:220px;color:#ffffff08;font-weight:900;pointer-events:none}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin:18px 0}.stat,.card{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:18px}.stat strong{display:block;font-size:27px;margin-top:5px}.muted{color:var(--muted)}.section-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:26px 0 12px}.section-head h2{margin:0;font-size:21px}.cards{display:grid;grid-template-columns:repeat(2,1fr);gap:13px}.card h3{margin:5px 0 7px}.icon{font-size:22px;color:var(--mint)}.tag{display:inline-block;padding:4px 9px;border-radius:99px;background:#203d3a;color:var(--mint);font-size:11px;font-weight:700}.page{display:none}.page.active{display:block}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px}.field{display:flex;flex-direction:column;gap:6px;margin:10px 0}.field label{font-size:13px;color:#c4d1db;font-weight:650}.field input,.field textarea,.field select{width:100%;background:#0d1925;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:11px 12px;outline:none}.field textarea{min-height:92px;resize:vertical}.field input:focus,.field textarea:focus,.field select:focus{border-color:var(--mint)}.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.row>*{flex:1}.question{border:1px solid var(--line);background:#0e1a27;border-radius:14px;padding:15px;margin:13px 0}.question-top{display:flex;justify-content:space-between;align-items:center;gap:8px}.option{display:flex;gap:9px;align-items:center;padding:10px;border:1px solid var(--line);border-radius:10px;margin:8px 0;background:#142333}.option input{accent-color:var(--mint)}.notice{padding:12px 14px;border:1px solid #665a37;background:#2c291e;color:#e8d8a8;border-radius:12px;font-size:13px}.empty{padding:28px;text-align:center;border:1px dashed var(--line);border-radius:14px;color:var(--muted)}.progress{height:7px;background:#27394a;border-radius:99px;overflow:hidden}.progress span{display:block;height:100%;background:var(--mint);width:0}.result{padding:14px;border-radius:12px;background:#19352f;border:1px solid #376457;margin-top:12px}.small{font-size:12px}.word{font-size:20px;color:var(--mint);font-weight:800}.footer{color:#718697;text-align:center;font-size:12px;margin-top:35px}
+@media(max-width:760px){header{align-items:flex-start;flex-direction:column}nav{width:100%;overflow-x:auto;flex-wrap:nowrap}nav button{white-space:nowrap}.grid{grid-template-columns:repeat(2,1fr)}.cards,.form-grid{grid-template-columns:1fr}.hero{padding:22px}.section-head{align-items:flex-start;flex-direction:column}}
+
+.auth-gate{min-height:100vh;display:grid;place-items:center;padding:22px;background:radial-gradient(circle at 80% 0%,#183044 0,transparent 32%),var(--bg)}
+.auth-card{width:min(100%,460px);background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:25px;box-shadow:0 18px 55px #0005}
+.auth-card h1{margin:0 0 5px;font-size:25px}.auth-card .field{margin:13px 0}.auth-actions{display:flex;gap:9px;flex-wrap:wrap}.auth-actions button{flex:1;min-width:130px}.auth-status{min-height:22px;margin:12px 0;color:var(--gold);font-size:13px}.auth-note{font-size:12px;color:var(--muted);line-height:1.55}.account-bar{display:flex;align-items:center;gap:9px;color:var(--muted);font-size:12px}.account-bar button{padding:7px 10px;font-size:12px}
+[hidden]{display:none!important}
+@media(max-width:760px){.account-bar{width:100%;justify-content:space-between}}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+<div id="authGate" class="auth-gate">
+ <div class="auth-card">
+  <div class="brand" style="margin-bottom:20px"><div class="logo">V</div><div>VN STRUCTURE<div class="small muted" style="letter-spacing:.12em">CLOUD ACCOUNT</div></div></div>
+  <h1 id="authTitle">เข้าสู่ระบบ</h1>
+  <p class="muted small">ใช้บัญชีเดียวกันเพื่อเข้าถึงข้อมูลจาก iPad และโทรศัพท์</p>
+  <div class="field"><label>Username</label><input id="authUsername" autocomplete="username" maxlength="24" placeholder="ชื่อผู้ใช้ 3–24 ตัวอักษร"></div>
+  <div class="field"><label>Password (ตัวเลข 7 หลัก)</label><input id="authPassword" type="password" inputmode="numeric" pattern="[0-9]{7}" maxlength="7" autocomplete="current-password" placeholder="•••••••"></div>
+  <div class="auth-actions"><button id="loginBtn" onclick="loginAccount()">เข้าสู่ระบบ</button><button class="secondary" id="signupBtn" onclick="createAccount()">สร้างบัญชี</button></div>
+  <div id="authStatus" class="auth-status" role="status"></div>
+  <div id="setupNotice" class="notice">ยังไม่ได้ตั้งค่า Cloud: กรุณาสร้างโปรเจกต์ Supabase แล้วใส่ Project URL และ Publishable/anon key ในไฟล์ตามคู่มือที่แนบมา</div>
+  <p class="auth-note">หมายเหตุ: รหัส 7 หลักมีความปลอดภัยจำกัด เหมาะกับบัญชีทดลอง/ข้อมูลส่วนตัวที่ไม่อ่อนไหว อย่าใช้รหัสเดียวกับบัญชีอื่น และอย่าเก็บข้อมูลลับในเว็บไซต์นี้</p>
+ </div>
+</div>
+<div id="appShell" hidden>
+<header>
+ <div class="brand"><div class="logo">V</div><div>VN STRUCTURE<div class="small muted" style="letter-spacing:.12em">LEARN · CREATE · MASTER</div></div></div>
+ <nav>
+  <button class="active" data-page="home">หน้าหลัก</button>
+  <button data-page="creator">สร้างแบบทดสอบ</button>
+  <button data-page="practice">ทำแบบทดสอบ</button>
+  <button data-page="vocab">คลังคำศัพท์</button>
+ </nav>
+</header>
+<main>
+<section id="home" class="page active">
+ <div class="hero">
+  <div class="eyebrow">YOUR PERSONAL LANGUAGE WORKSPACE</div>
+  <h1>Learn. Create.<br>Master Vietnamese.</h1>
+  <p>พื้นที่ส่วนตัวสำหรับสร้างแบบทดสอบ ฝึกคำศัพท์ และเปลี่ยนความรู้ไวยากรณ์ให้กลายเป็นประโยคที่ใช้ได้จริง</p>
+  <div class="row" style="max-width:430px"><button onclick="showPage('creator')">＋ สร้างแบบทดสอบ</button><button class="secondary" onclick="showPage('practice')">เริ่มฝึกฝน →</button></div>
+ </div>
+ <div class="grid">
+  <div class="stat"><span class="muted small">ชุดแบบทดสอบ</span><strong id="statQuizzes">0</strong><span class="muted small">QUIZ SETS</span></div>
+  <div class="stat"><span class="muted small">คำศัพท์ของฉัน</span><strong id="statWords">0</strong><span class="muted small">VOCABULARY</span></div>
+  <div class="stat"><span class="muted small">ทำแบบทดสอบแล้ว</span><strong id="statAttempts">0</strong><span class="muted small">ATTEMPTS</span></div>
+  <div class="stat"><span class="muted small">คะแนนเฉลี่ย</span><strong id="statAverage">—</strong><span class="muted small">AVERAGE SCORE</span></div>
+ </div>
+ <div class="section-head"><h2>Learning modules</h2><span class="muted small">เลือกพื้นที่ที่ต้องการฝึก</span></div>
+ <div class="cards">
+  <div class="card"><div class="icon">文</div><h3>Vocabulary Bank</h3><p class="muted small">เก็บคำศัพท์ ความหมาย ประเภทคำ และตัวอย่างประโยค</p><button class="secondary" onclick="showPage('vocab')">เปิดคลังคำศัพท์</button></div>
+  <div class="card"><div class="icon">⌘</div><h3>Quiz Creator</h3><p class="muted small">ออกแบบหัวข้อ คำถาม ตัวเลือก และเฉลยได้เอง</p><button class="secondary" onclick="showPage('creator')">สร้างข้อสอบ</button></div>
+  <div class="card"><div class="icon">✎</div><h3>Sentence Lab</h3><p class="muted small">ฝึกแต่งประโยคจากโครงสร้างไวยากรณ์</p><button class="secondary" onclick="showPage('practice')">ไปหน้าฝึก</button></div>
+  <div class="card"><div class="icon">🏮</div><h3>Vietnamese Culture</h3><p class="muted small">ใช้บริบทอาหาร เทศกาล สถานที่ และวิถีชีวิตเวียดนามเป็นโจทย์</p><span class="tag">CULTURE-BASED LEARNING</span></div>
+ </div>
+ <div class="section-head"><h2>My quiz library</h2><button class="ghost" onclick="showPage('creator')">＋ เพิ่มชุดใหม่</button></div>
+ <div id="homeQuizList"></div>
+</section>
+
+<section id="creator" class="page">
+ <div class="section-head"><div><div class="eyebrow">BUILD YOUR OWN PRACTICE</div><h2>Quiz Creator</h2></div><span class="tag">CREATOR MODE</span></div>
+ <div class="card">
+  <div class="field"><label>ชื่อชุดแบบทดสอบ</label><input id="quizTitle" placeholder="ตั้งชื่อชุดแบบทดสอบ..."></div>
+  <div class="form-grid">
+   <div class="field"><label>หัวข้อ / โครงสร้างภาษา</label><input id="quizTopic" placeholder="ระบุหัวข้อหรือโครงสร้างภาษาที่ต้องการฝึก..."></div>
+   <div class="field"><label>ระดับความยาก</label><select id="quizLevel"><option>Adaptive</option><option>Beginner</option><option>Intermediate</option><option>Advanced</option></select></div>
+   <div class="field"><label>ต้องการเพิ่มคำอธิบายชุดแบบทดสอบหรือไม่?</label><select id="quizDescMode" onchange="toggleQuizDesc(this.value)"><option value="no" selected>ไม่มีคำอธิบาย</option><option value="yes">มีคำอธิบาย</option></select></div>
+   <div class="field" id="quizDescWrap" style="display:none"><label>คำอธิบายชุดแบบทดสอบ</label><input id="quizDesc" placeholder="ระบุสิ่งที่ต้องการฝึกหรือเป้าหมาย (ไม่บังคับ)"></div>
+  </div>
+  <div class="section-head"><h3>Questions</h3><button onclick="addQuestion()">＋ เพิ่มคำถาม</button></div>
+  <div id="questionBuilder"></div>
+  <div class="row"><button onclick="saveQuiz()">บันทึกชุดแบบทดสอบ</button><button class="secondary" onclick="resetCreator()">ล้างฟอร์ม</button></div>
+ </div>
+</section>
+
+<section id="practice" class="page">
+ <div class="section-head"><div><div class="eyebrow">TEST YOUR KNOWLEDGE</div><h2>Practice Room</h2></div></div>
+ <div id="practiceContent"></div>
+</section>
+
+<section id="vocab" class="page">
+ <div class="section-head"><div><div class="eyebrow">YOUR PERSONAL WORD COLLECTION</div><h2>Vocabulary Bank</h2></div></div>
+ <div class="card">
+  <div class="form-grid">
+   <div class="field"><label>คำศัพท์ภาษาเวียดนาม</label><input id="wordVi" placeholder="เช่น tiến bộ"></div>
+   <div class="field"><label>ความหมายภาษาไทย</label><input id="wordTh" placeholder="เช่น ก้าวหน้า / พัฒนา"></div>
+   <div class="field"><label>ชนิดของคำ</label><select id="wordType" onchange="toggleWordCustom(this.value)"><option>Noun (คำนาม)</option><option>Verb (คำกริยา)</option><option>Adjective (คำคุณศัพท์)</option><option>Adverb (คำวิเศษณ์)</option><option>Phrase (วลี)</option><option value="Other">Other (กำหนดเอง)</option></select><input id="wordTypeCustom" placeholder="ระบุชนิดของคำเพิ่มเติม" style="display:none"></div>
+   <div class="field"><label>ตัวอย่างประโยค (ไม่บังคับ)</label><input id="wordExample" placeholder="เช่น Tôi đang tiến bộ."></div>
+  </div>
+  <button onclick="addWord()">＋ เพิ่มคำศัพท์</button>
+ </div>
+ <div class="field"><input id="wordSearch" placeholder="ค้นหาคำศัพท์..." oninput="renderWords()"></div>
+ <div id="wordList"></div>
+ <div class="section-head"><h2>Data backup</h2></div>
+ <div class="card"><p class="muted small">สำรองชุดแบบทดสอบ คำศัพท์ และประวัติคะแนนเป็นไฟล์ JSON หรือกู้คืนจากไฟล์สำรอง</p>
+ <div class="row"><button class="secondary" onclick="exportData()">↓ ส่งออกข้อมูลสำรอง</button><label class="secondary" style="display:inline-block;padding:11px 15px;border:1px solid var(--line);border-radius:11px;cursor:pointer">↑ นำเข้าข้อมูลสำรอง<input type="file" accept="application/json" style="display:none" onchange="importData(this.files[0])"></label></div></div>
+</section>
+<div class="footer">VN STRUCTURE · VERSION 1.1 · Your progress is stored in this browser</div>
+</main>
+</div>
+<script>
+// ใส่ค่าจาก Supabase Dashboard > Project Settings > API
+const SUPABASE_URL='https://wmjdaarryevrtktddzxy.supabase.co';
+const SUPABASE_ANON_KEY='sb_publishable_uglAbUa0gl_B-xBaoPArOg_nQQhLMaM';
+const KEY='vietnameseStudioMVP';
+const EMPTY_DATA={quizzes:[],words:[],attempts:[]};
+function safeParse(raw,fallback){try{return raw?JSON.parse(raw):fallback}catch(e){return fallback}}
+let data=safeParse(localStorage.getItem(KEY),JSON.parse(JSON.stringify(EMPTY_DATA)));
+let builderCount=0, activeQuiz=null;
+let sb=null,currentUser=null,cloudChannel=null,saveTimer=null,isApplyingCloud=false;
+const cloudConfigured=()=>SUPABASE_URL.startsWith('https://')&&!SUPABASE_URL.includes('PASTE_')&&SUPABASE_ANON_KEY.length>20&&!SUPABASE_ANON_KEY.includes('PASTE_');
+function authMessage(message,isError=false){const el=document.getElementById('authStatus');el.textContent=message;el.style.color=isError?'var(--red)':'var(--gold)'}
+function usernameEmail(name){return name.trim().toLowerCase()+'@accounts.vnstructure.app'}
+function validateCredentials(){const name=document.getElementById('authUsername').value.trim();const pin=document.getElementById('authPassword').value.trim();if(!/^[a-zA-Z0-9._-]{3,24}$/.test(name)){authMessage('Username ต้องยาว 3–24 ตัว และใช้ a-z, 0-9, จุด, _ หรือ -',true);return null}if(!/^\d{7}$/.test(pin)){authMessage('Password ต้องเป็นตัวเลข 7 หลักพอดี',true);return null}return{name,pin}}
+function getUserDataKey(userId){return KEY+'_user_'+userId}
+function normalizeData(x){return{quizzes:x&&Array.isArray(x.quizzes)?x.quizzes:[],words:x&&Array.isArray(x.words)?x.words:[],attempts:x&&Array.isArray(x.attempts)?x.attempts:[]}}
+function mergeData(a,b){a=normalizeData(a);b=normalizeData(b);const uniq=(arr,keyFn)=>[...new Map(arr.map(v=>[keyFn(v),v])).values()];return{quizzes:uniq([...a.quizzes,...b.quizzes],v=>String(v.id)),words:uniq([...a.words,...b.words],v=>(v.vi||'').trim().toLowerCase()+'|'+(v.th||'').trim().toLowerCase()),attempts:uniq([...a.attempts,...b.attempts],v=>String(v.quizId)+'|'+String(v.date||''))}}
+async function saveCloudNow(){if(!sb||!currentUser||isApplyingCloud)return;const payload=JSON.parse(JSON.stringify(data));const {error}=await sb.from('vn_user_data').upsert({user_id:currentUser.id,payload,updated_at:new Date().toISOString()},{onConflict:'user_id'});if(error){console.error(error);authMessage('บันทึก Cloud ไม่สำเร็จ: '+error.message,true)}else{authMessage('ซิงก์ข้อมูลกับ Cloud แล้ว ✓')}}
+function queueCloudSave(){if(!currentUser)return;clearTimeout(saveTimer);saveTimer=setTimeout(saveCloudNow,500)}
+function persist(){const key=currentUser?getUserDataKey(currentUser.id):KEY;localStorage.setItem(key,JSON.stringify(data));renderAll();queueCloudSave()}
+async function loadCloudAndMerge(user){
+ const localKey=getUserDataKey(user.id);const hasUserLocal=!!localStorage.getItem(localKey);let localData=hasUserLocal?safeParse(localStorage.getItem(localKey),EMPTY_DATA):EMPTY_DATA;
+ // ย้ายข้อมูลเก่าจากเวอร์ชัน 1.1 เพียงครั้งแรกบนอุปกรณ์นี้
+ const legacyMigrated=localStorage.getItem(KEY+'_legacy_migrated')==='1';
+ if(!hasUserLocal&&!legacyMigrated){localData=mergeData(localData,safeParse(localStorage.getItem(KEY),EMPTY_DATA));localStorage.setItem(KEY+'_legacy_migrated','1')}
+ const {data:row,error}=await sb.from('vn_user_data').select('payload').eq('user_id',user.id).maybeSingle();
+ if(error)throw error;
+ data=mergeData(row?.payload||EMPTY_DATA,localData);
+ localStorage.setItem(localKey,JSON.stringify(data));
+ await saveCloudNow();renderAll();
+}
+function showSignedIn(user){currentUser=user;document.getElementById('authGate').hidden=true;document.getElementById('appShell').hidden=false;document.getElementById('signedInAs').textContent='บัญชี: '+(user.user_metadata?.username||user.email?.split('@')[0]||'ผู้ใช้');}
+async function afterLogin(user){showSignedIn(user);try{await loadCloudAndMerge(user);subscribeCloud()}catch(e){authMessage('โหลดข้อมูล Cloud ไม่สำเร็จ: '+e.message,true)}}
+function subscribeCloud(){if(!sb||!currentUser)return;if(cloudChannel)sb.removeChannel(cloudChannel);cloudChannel=sb.channel('vn-data-'+currentUser.id).on('postgres_changes',{event:'*',schema:'public',table:'vn_user_data',filter:'user_id=eq.'+currentUser.id},payload=>{if(!payload.new?.payload)return;isApplyingCloud=true;data=normalizeData(payload.new.payload);localStorage.setItem(getUserDataKey(currentUser.id),JSON.stringify(data));renderAll();isApplyingCloud=false;authMessage('ได้รับข้อมูลล่าสุดจากอุปกรณ์อื่นแล้ว ✓')}).subscribe()}
+async function createAccount(){if(!sb){authMessage('ยังไม่ได้ตั้งค่า Supabase ตามคู่มือก่อนครับ',true);return}const c=validateCredentials();if(!c)return;authMessage('กำลังสร้างบัญชี…');const {data:result,error}=await sb.auth.signUp({email:usernameEmail(c.name),password:c.pin,options:{data:{username:c.name}}});if(error){authMessage(error.message,true);return}if(result.session){await afterLogin(result.user)}else{authMessage('สร้างบัญชีแล้ว แต่ต้องปิดการยืนยันอีเมล (Confirm email) ใน Supabase ก่อนจึงจะเข้าสู่ระบบได้',true)}}
+async function loginAccount(){if(!sb){authMessage('ยังไม่ได้ตั้งค่า Supabase ตามคู่มือก่อนครับ',true);return}const c=validateCredentials();if(!c)return;authMessage('กำลังเข้าสู่ระบบ…');const {data:result,error}=await sb.auth.signInWithPassword({email:usernameEmail(c.name),password:c.pin});if(error){authMessage('เข้าสู่ระบบไม่สำเร็จ: '+error.message,true);return}await afterLogin(result.user)}
+async function logoutAccount(){if(sb)await sb.auth.signOut();if(cloudChannel)sb.removeChannel(cloudChannel);currentUser=null;document.getElementById('appShell').hidden=true;document.getElementById('authGate').hidden=false;document.getElementById('authTitle').textContent='เข้าสู่ระบบ';authMessage('ออกจากระบบแล้ว')}
+async function bootAuth(){if(!cloudConfigured()||!window.supabase){document.getElementById('setupNotice').hidden=false;authMessage('ไฟล์ยังรอการตั้งค่า Supabase');return}document.getElementById('setupNotice').hidden=true;sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);const {data:sessionData}=await sb.auth.getSession();if(sessionData.session)await afterLogin(sessionData.session.user);else authMessage('ตั้งค่าพร้อมแล้ว กรุณาเข้าสู่ระบบหรือสร้างบัญชี')}
+function showPage(id){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===id));if(id==='practice')renderPractice();if(id==='vocab')renderWords();window.scrollTo({top:0,behavior:'smooth'})}
+document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.page)));
+function addQuestion(type='choice'){
+ const id=++builderCount, wrap=document.createElement('div');wrap.className='question';wrap.id='qb'+id;
+ wrap.innerHTML=`<div class="question-top"><strong>Question ${id}</strong><button class="danger small" onclick="document.getElementById('qb${id}').remove()">ลบ</button></div>
+ <div class="field"><label>ประเภทคำถาม</label><select class="qtype" onchange="toggleQuestionFields(${id},this.value)"><option value="choice" ${type==='choice'?'selected':''}>Multiple Choice</option><option value="subjective" ${type==='subjective'?'selected':''}>Subjective / เขียนตอบ</option><option value="translation">Translation / แปลภาษา</option><option value="sentence">Sentence Building / แต่งประโยค</option><option value="fill">Fill in the blanks / เติมคำ</option></select></div>
+ <div class="field"><label>โจทย์ / คำถาม</label><textarea class="qprompt" placeholder="พิมพ์คำถามภาษาไทยหรือเวียดนาม"></textarea></div>
+ <div class="choiceFields"><div class="form-grid"><div class="field"><label>ตัวเลือก A</label><input class="opt" placeholder="ตัวเลือก A"></div><div class="field"><label>ตัวเลือก B</label><input class="opt" placeholder="ตัวเลือก B"></div><div class="field"><label>ตัวเลือก C</label><input class="opt" placeholder="ตัวเลือก C"></div><div class="field"><label>ตัวเลือก D</label><input class="opt" placeholder="ตัวเลือก D"></div></div><div class="field"><label>เฉลยที่ถูกต้อง</label><select class="correct"><option value="0">A</option><option value="1">B</option><option value="2">C</option><option value="3">D</option></select></div></div>
+ <div class="field"><label>แนวคำตอบ / คำอธิบาย / เกณฑ์ตรวจ (ใช้กับทุกประเภท)</label><textarea class="qanswer" placeholder="เฉลยหรือแนวทางคำตอบ"></textarea></div>
+ <div class="field"><label>คะแนน</label><input class="qpoints" type="number" min="1" value="1"></div>`;
+ document.getElementById('questionBuilder').appendChild(wrap);
+}
+function toggleQuestionFields(id,type){document.querySelector('#qb'+id+' .choiceFields').style.display=type==='choice'?'block':'none'}
+function toggleQuizDesc(value){document.getElementById('quizDescWrap').style.display=value==='yes'?'flex':'none'}
+function resetCreator(){document.getElementById('quizTitle').value='';document.getElementById('quizTopic').value='';document.getElementById('quizDesc').value='';document.getElementById('quizDescMode').value='no';toggleQuizDesc('no');document.getElementById('questionBuilder').innerHTML='';builderCount=0;addQuestion()}
+function saveQuiz(){
+ const title=document.getElementById('quizTitle').value.trim();if(!title){alert('กรุณาตั้งชื่อชุดแบบทดสอบ');return}
+ const qs=[...document.querySelectorAll('#questionBuilder .question')].map(el=>{let type=el.querySelector('.qtype').value;return{type,prompt:el.querySelector('.qprompt').value.trim(),options:[...el.querySelectorAll('.opt')].map(x=>x.value.trim()),correct:Number(el.querySelector('.correct').value),answer:el.querySelector('.qanswer').value.trim(),points:Math.max(1,Number(el.querySelector('.qpoints').value)||1)}}).filter(q=>q.prompt);
+ if(!qs.length){alert('กรุณาเพิ่มคำถามอย่างน้อย 1 ข้อ');return}
+ data.quizzes.push({id:Date.now(),title,topic:document.getElementById('quizTopic').value,level:document.getElementById('quizLevel').value,desc:document.getElementById('quizDescMode').value==='yes'?document.getElementById('quizDesc').value.trim():'',questions:qs,created:new Date().toISOString()});persist();resetCreator();showPage('home');alert('บันทึกชุดแบบทดสอบแล้ว')}
+function renderPractice(){
+ const el=document.getElementById('practiceContent');
+ if(activeQuiz){renderActiveQuiz();return}
+ if(!data.quizzes.length){el.innerHTML='<div class="empty">ยังไม่มีชุดแบบทดสอบ<br><br><button onclick="showPage(&quot;creator&quot;)">สร้างชุดแรกของคุณ</button></div>';return}
+ el.innerHTML=data.quizzes.map(q=>`<div class="card" style="margin-bottom:12px"><div class="row" style="justify-content:space-between"><div><span class="tag">${esc(q.level)}</span><h3>${esc(q.title)}</h3><p class="muted small">${esc(q.topic||q.desc||'Vietnamese practice')} · ${q.questions.length} คำถาม</p></div><button onclick="startQuiz(${q.id})">เริ่มทำ →</button></div></div>`).join('');
+}
+function startQuiz(id){activeQuiz=data.quizzes.find(q=>q.id===id);renderActiveQuiz()}
+function renderActiveQuiz(){
+ const qz=activeQuiz,el=document.getElementById('practiceContent');
+ if(!qz){renderPractice();return}
+ el.innerHTML=`<div class="card"><div class="row" style="justify-content:space-between"><div><span class="tag">${esc(qz.level)}</span><h2>${esc(qz.title)}</h2><p class="muted small">${esc(qz.topic||qz.desc||'Vietnamese practice')}</p></div><button class="ghost" onclick="activeQuiz=null;renderPractice()">ออกจากแบบทดสอบ</button></div><form id="quizForm">${qz.questions.map((q,i)=>`<div class="question"><strong>${i+1}. ${esc(q.prompt)}</strong><p class="muted small">${esc(q.type)} · ${q.points} คะแนน</p>${q.type==='choice'?q.options.map((o,j)=>o?`<label class="option"><input type="radio" name="ans${i}" value="${j}"> ${String.fromCharCode(65+j)}. ${esc(o)}</label>`:'').join(''):`<div class="field"><textarea name="ans${i}" placeholder="เขียนคำตอบของคุณ..." rows="3"></textarea></div>`}</div>`).join('')}<button type="button" onclick="submitQuiz()">ส่งคำตอบและตรวจคะแนน</button></form><div id="quizResult"></div></div>`;
+}
+function submitQuiz(){
+ const qz=activeQuiz,form=document.getElementById('quizForm');let earned=0,total=0,details=[];
+ qz.questions.forEach((q,i)=>{total+=q.points;let val=form.elements['ans'+i];let correct=false;if(q.type==='choice'){let selected=form.querySelector(`input[name="ans${i}"]:checked`);correct=!!selected&&Number(selected.value)===q.correct;if(correct)earned+=q.points;details.push(`<p>${i+1}. ${correct?'✓ ถูกต้อง':'ตรวจทานอีกครั้ง'} — เฉลย: ${esc(q.options[q.correct]||'ยังไม่ได้ระบุ')} ${q.answer?'<br><span class="muted">'+esc(q.answer)+'</span>':''}</p>`)}else{details.push(`<p>${i+1}. คำตอบของคุณ: ${esc(val?.value||'ไม่ได้ตอบ')}<br><span class="muted">แนวคำตอบ / เกณฑ์ตรวจ: ${esc(q.answer||'ผู้สร้างยังไม่ได้ระบุ')}</span></p>`) }});
+ let pct=total?Math.round(earned/total*100):0;data.attempts.push({quizId:qz.id,title:qz.title,earned,total,pct,date:new Date().toISOString()});persist();
+ document.getElementById('quizResult').innerHTML=`<div class="result"><h3>ผลการทำแบบทดสอบ</h3><div style="font-size:32px;font-weight:800">${earned} / ${total}</div><div class="progress"><span style="width:${pct}%"></span></div><p>${pct}% · คะแนนนี้คิดจากข้อปรนัยที่ตรวจอัตโนมัติเท่านั้น</p><hr style="border-color:#376457">${details.join('')}<p class="small">คำถามอัตนัยและการแต่งประโยคควรตรวจตามแนวคำตอบหรือให้ผู้สอนประเมิน</p><button onclick="activeQuiz=null;renderPractice()">กลับไปคลังแบบทดสอบ</button></div>`;
+}
+function toggleWordCustom(value){document.getElementById('wordTypeCustom').style.display=value==='Other'?'block':'none'}
+function addWord(){let vi=document.getElementById('wordVi').value.trim(),th=document.getElementById('wordTh').value.trim(),selectedType=document.getElementById('wordType').value,customType=document.getElementById('wordTypeCustom').value.trim();if(!vi||!th){alert('กรุณากรอกคำศัพท์และความหมาย');return}if(selectedType==='Other'&&!customType){alert('กรุณาระบุชนิดของคำเพิ่มเติม');return}data.words.push({vi,th,type:selectedType==='Other'?customType:selectedType,example:document.getElementById('wordExample').value});['wordVi','wordTh','wordExample','wordTypeCustom'].forEach(id=>document.getElementById(id).value='');document.getElementById('wordType').selectedIndex=0;toggleWordCustom('');persist()}
+function renderWords(){let term=(document.getElementById('wordSearch')?.value||'').toLowerCase(),list=data.words.filter(w=>(w.vi+w.th+w.type).toLowerCase().includes(term));document.getElementById('wordList').innerHTML=list.length?list.map((w,i)=>`<div class="card" style="margin:9px 0"><div class="row" style="justify-content:space-between"><div><div class="word">${esc(w.vi)}</div><div>${esc(w.th)}</div><span class="tag">${esc(w.type)}</span>${w.example?`<p class="muted small">${esc(w.example)}</p>`:''}</div><button class="danger" onclick="deleteWord(${data.words.indexOf(w)})">ลบ</button></div></div>`).join(''):'<div class="empty">ยังไม่มีคำศัพท์ในคลัง</div>'}
+function deleteWord(i){if(confirm('ลบคำศัพท์นี้หรือไม่?')){data.words.splice(i,1);persist()}}
+function renderAll(){document.getElementById('statQuizzes').textContent=data.quizzes.length;document.getElementById('statWords').textContent=data.words.length;document.getElementById('statAttempts').textContent=data.attempts.length;document.getElementById('statAverage').textContent=data.attempts.length?Math.round(data.attempts.reduce((s,a)=>s+a.pct,0)/data.attempts.length)+'%':'—';document.getElementById('homeQuizList').innerHTML=data.quizzes.length?data.quizzes.map(q=>`<div class="question"><div class="row" style="justify-content:space-between"><div><strong>${esc(q.title)}</strong><div class="muted small">${esc(q.topic)} · ${q.questions.length} คำถาม</div></div><div class="row" style="flex:0"><button onclick="showPage('practice');startQuiz(${q.id})">ทำแบบทดสอบ</button><button class="danger" onclick="deleteQuiz(${q.id})">ลบ</button></div></div></div>`).join(''):'<div class="empty">ยังไม่มีแบบทดสอบ เริ่มสร้างชุดแรกได้เลย</div>';renderWords()}
+function deleteQuiz(id){if(confirm('ลบชุดแบบทดสอบนี้หรือไม่?')){data.quizzes=data.quizzes.filter(q=>q.id!==id);persist()}}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function exportData(){let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='vietnamese-studio-backup.json';a.click();URL.revokeObjectURL(a.href)}
+function importData(file){let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result);if(!x.quizzes||!x.words||!x.attempts)throw 0;data=x;persist();alert('นำเข้าข้อมูลสำเร็จ')}catch(e){alert('ไฟล์ไม่ถูกต้อง')}};r.readAsText(file)}
+document.getElementById('questionBuilder').innerHTML='';addQuestion();bootAuth();
+</script>
+</body>
+</html>

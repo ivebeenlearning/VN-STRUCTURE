@@ -84,7 +84,7 @@ main{max-width:1120px;margin:28px auto;padding:0 18px 60px}.hero{border:1px soli
   </div>
   <div class="section-head"><h3>Questions</h3><button onclick="addQuestion()">＋ เพิ่มคำถาม</button></div>
   <div id="questionBuilder"></div>
-  <div class="row"><button onclick="saveQuiz()">บันทึกชุดแบบทดสอบ</button><button class="secondary" onclick="resetCreator()">ล้างฟอร์ม</button></div>
+  <div class="row"><button id="saveQuizBtn" onclick="saveQuiz()">บันทึกชุดแบบทดสอบ</button><button class="secondary" onclick="resetCreator()">ล้างฟอร์ม</button><button id="cancelEditBtn" class="ghost" onclick="cancelQuizEdit()" hidden>ยกเลิกการแก้ไข</button></div>
  </div>
 </section>
 
@@ -121,7 +121,7 @@ const KEY='vietnameseStudioMVP';
 const EMPTY_DATA={quizzes:[],words:[],attempts:[]};
 function safeParse(raw,fallback){try{return raw?JSON.parse(raw):fallback}catch(e){return fallback}}
 let data=safeParse(localStorage.getItem(KEY),JSON.parse(JSON.stringify(EMPTY_DATA)));
-let builderCount=0, activeQuiz=null;
+let builderCount=0, activeQuiz=null, editingQuizId=null;
 let sb=null,currentUser=null,cloudChannel=null,saveTimer=null,isApplyingCloud=false;
 const cloudConfigured=()=>SUPABASE_URL.startsWith('https://')&&!SUPABASE_URL.includes('PASTE_')&&SUPABASE_ANON_KEY.length>20&&!SUPABASE_ANON_KEY.includes('PASTE_');
 function authMessage(message,isError=false){const el=document.getElementById('authStatus');el.textContent=message;el.style.color=isError?'var(--red)':'var(--gold)'}
@@ -165,12 +165,49 @@ function addQuestion(type='choice'){
 }
 function toggleQuestionFields(id,type){document.querySelector('#qb'+id+' .choiceFields').style.display=type==='choice'?'block':'none'}
 function toggleQuizDesc(value){document.getElementById('quizDescWrap').style.display=value==='yes'?'flex':'none'}
-function resetCreator(){document.getElementById('quizTitle').value='';document.getElementById('quizTopic').value='';document.getElementById('quizDesc').value='';document.getElementById('quizDescMode').value='no';toggleQuizDesc('no');document.getElementById('questionBuilder').innerHTML='';builderCount=0;addQuestion()}
+function resetCreator(){editingQuizId=null;document.getElementById('saveQuizBtn').textContent='บันทึกชุดแบบทดสอบ';document.getElementById('cancelEditBtn').hidden=true;document.getElementById('quizTitle').value='';document.getElementById('quizTopic').value='';document.getElementById('quizDesc').value='';document.getElementById('quizDescMode').value='no';toggleQuizDesc('no');document.getElementById('questionBuilder').innerHTML='';builderCount=0;addQuestion()}
 function saveQuiz(){
  const title=document.getElementById('quizTitle').value.trim();if(!title){alert('กรุณาตั้งชื่อชุดแบบทดสอบ');return}
  const qs=[...document.querySelectorAll('#questionBuilder .question')].map(el=>{let type=el.querySelector('.qtype').value;return{type,prompt:el.querySelector('.qprompt').value.trim(),options:[...el.querySelectorAll('.opt')].map(x=>x.value.trim()),correct:Number(el.querySelector('.correct').value),answer:el.querySelector('.qanswer').value.trim(),points:Math.max(1,Number(el.querySelector('.qpoints').value)||1)}}).filter(q=>q.prompt);
  if(!qs.length){alert('กรุณาเพิ่มคำถามอย่างน้อย 1 ข้อ');return}
- data.quizzes.push({id:Date.now(),title,topic:document.getElementById('quizTopic').value,level:document.getElementById('quizLevel').value,desc:document.getElementById('quizDescMode').value==='yes'?document.getElementById('quizDesc').value.trim():'',questions:qs,created:new Date().toISOString()});persist();resetCreator();showPage('home');alert('บันทึกชุดแบบทดสอบแล้ว')}
+ const updated={title,topic:document.getElementById('quizTopic').value.trim(),level:document.getElementById('quizLevel').value,desc:document.getElementById('quizDescMode').value==='yes'?document.getElementById('quizDesc').value.trim():'',questions:qs};
+ if(editingQuizId!==null){
+  const index=data.quizzes.findIndex(q=>q.id===editingQuizId);
+  if(index===-1){alert('ไม่พบชุดแบบทดสอบนี้ อาจถูกลบไปแล้ว');cancelQuizEdit();return}
+  data.quizzes[index]={...data.quizzes[index],...updated,updated:new Date().toISOString()};
+  persist();resetCreator();showPage('home');alert('บันทึกการแก้ไขเรียบร้อยแล้ว');
+ }else{
+  data.quizzes.push({id:Date.now(),...updated,created:new Date().toISOString()});
+  persist();resetCreator();showPage('home');alert('บันทึกชุดแบบทดสอบแล้ว');
+ }
+}
+function editQuiz(id){
+ const quiz=data.quizzes.find(q=>q.id===id);if(!quiz){alert('ไม่พบชุดแบบทดสอบ');return}
+ editingQuizId=id;
+ document.getElementById('quizTitle').value=quiz.title||'';
+ document.getElementById('quizTopic').value=quiz.topic||'';
+ document.getElementById('quizLevel').value=quiz.level||'Adaptive';
+ document.getElementById('quizDesc').value=quiz.desc||'';
+ document.getElementById('quizDescMode').value=quiz.desc?'yes':'no';toggleQuizDesc(quiz.desc?'yes':'no');
+ const builder=document.getElementById('questionBuilder');builder.innerHTML='';builderCount=0;
+ (quiz.questions||[]).forEach(q=>{
+  addQuestion(q.type||'choice');
+  const el=builder.lastElementChild;
+  el.querySelector('.qtype').value=q.type||'choice';
+  el.querySelector('.qprompt').value=q.prompt||'';
+  el.querySelectorAll('.opt').forEach((input,i)=>input.value=(q.options||[])[i]||'');
+  el.querySelector('.correct').value=String(q.correct??0);
+  el.querySelector('.qanswer').value=q.answer||'';
+  el.querySelector('.qpoints').value=q.points||1;
+  toggleQuestionFields(Number(el.id.replace('qb','')),q.type||'choice');
+ });
+ if(!quiz.questions?.length)addQuestion();
+ document.getElementById('saveQuizBtn').textContent='บันทึกการแก้ไข';
+ document.getElementById('cancelEditBtn').hidden=false;
+ showPage('creator');
+ window.scrollTo({top:0,behavior:'smooth'});
+}
+function cancelQuizEdit(){resetCreator();showPage('home')}
 function renderPractice(){
  const el=document.getElementById('practiceContent');
  if(activeQuiz){renderActiveQuiz();return}
@@ -193,7 +230,7 @@ function toggleWordCustom(value){document.getElementById('wordTypeCustom').style
 function addWord(){let vi=document.getElementById('wordVi').value.trim(),th=document.getElementById('wordTh').value.trim(),selectedType=document.getElementById('wordType').value,customType=document.getElementById('wordTypeCustom').value.trim();if(!vi||!th){alert('กรุณากรอกคำศัพท์และความหมาย');return}if(selectedType==='Other'&&!customType){alert('กรุณาระบุชนิดของคำเพิ่มเติม');return}data.words.push({vi,th,type:selectedType==='Other'?customType:selectedType,example:document.getElementById('wordExample').value});['wordVi','wordTh','wordExample','wordTypeCustom'].forEach(id=>document.getElementById(id).value='');document.getElementById('wordType').selectedIndex=0;toggleWordCustom('');persist()}
 function renderWords(){let term=(document.getElementById('wordSearch')?.value||'').toLowerCase(),list=data.words.filter(w=>(w.vi+w.th+w.type).toLowerCase().includes(term));document.getElementById('wordList').innerHTML=list.length?list.map((w,i)=>`<div class="card" style="margin:9px 0"><div class="row" style="justify-content:space-between"><div><div class="word">${esc(w.vi)}</div><div>${esc(w.th)}</div><span class="tag">${esc(w.type)}</span>${w.example?`<p class="muted small">${esc(w.example)}</p>`:''}</div><button class="danger" onclick="deleteWord(${data.words.indexOf(w)})">ลบ</button></div></div>`).join(''):'<div class="empty">ยังไม่มีคำศัพท์ในคลัง</div>'}
 function deleteWord(i){if(confirm('ลบคำศัพท์นี้หรือไม่?')){data.words.splice(i,1);persist()}}
-function renderAll(){document.getElementById('statQuizzes').textContent=data.quizzes.length;document.getElementById('statWords').textContent=data.words.length;document.getElementById('statAttempts').textContent=data.attempts.length;document.getElementById('statAverage').textContent=data.attempts.length?Math.round(data.attempts.reduce((s,a)=>s+a.pct,0)/data.attempts.length)+'%':'—';document.getElementById('homeQuizList').innerHTML=data.quizzes.length?data.quizzes.map(q=>`<div class="question"><div class="row" style="justify-content:space-between"><div><strong>${esc(q.title)}</strong><div class="muted small">${esc(q.topic)} · ${q.questions.length} คำถาม</div></div><div class="row" style="flex:0"><button onclick="showPage('practice');startQuiz(${q.id})">ทำแบบทดสอบ</button><button class="danger" onclick="deleteQuiz(${q.id})">ลบ</button></div></div></div>`).join(''):'<div class="empty">ยังไม่มีแบบทดสอบ เริ่มสร้างชุดแรกได้เลย</div>';renderWords()}
+function renderAll(){document.getElementById('statQuizzes').textContent=data.quizzes.length;document.getElementById('statWords').textContent=data.words.length;document.getElementById('statAttempts').textContent=data.attempts.length;document.getElementById('statAverage').textContent=data.attempts.length?Math.round(data.attempts.reduce((s,a)=>s+a.pct,0)/data.attempts.length)+'%':'—';document.getElementById('homeQuizList').innerHTML=data.quizzes.length?data.quizzes.map(q=>`<div class="question"><div class="row" style="justify-content:space-between"><div><strong>${esc(q.title)}</strong><div class="muted small">${esc(q.topic)} · ${q.questions.length} คำถาม</div></div><div class="row" style="flex:0"><button onclick="showPage('practice');startQuiz(${q.id})">ทำแบบทดสอบ</button><button class="secondary" onclick="editQuiz(${q.id})">แก้ไข</button><button class="danger" onclick="deleteQuiz(${q.id})">ลบ</button></div></div></div>`).join(''):'<div class="empty">ยังไม่มีแบบทดสอบ เริ่มสร้างชุดแรกได้เลย</div>';renderWords()}
 function deleteQuiz(id){if(confirm('ลบชุดแบบทดสอบนี้หรือไม่?')){data.quizzes=data.quizzes.filter(q=>q.id!==id);persist()}}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function exportData(){let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='vietnamese-studio-backup.json';a.click();URL.revokeObjectURL(a.href)}

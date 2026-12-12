@@ -46,6 +46,10 @@ main{max-width:1120px;margin:28px auto;padding:0 18px 60px}.hero{border:1px soli
   <button data-page="practice">ทำแบบทดสอบ</button>
   <button data-page="vocab">คลังคำศัพท์</button>
  </nav>
+ <div class="account-bar">
+  <span id="signedInAs"></span>
+  <button class="ghost" onclick="logoutAccount()">ออกจากระบบ</button>
+ </div>
 </header>
 <main>
 <section id="home" class="page active">
@@ -144,13 +148,13 @@ async function loadCloudAndMerge(user){
  localStorage.setItem(localKey,JSON.stringify(data));
  await saveCloudNow();renderAll();
 }
-function showSignedIn(user){currentUser=user;document.getElementById('authGate').hidden=true;document.getElementById('appShell').hidden=false;document.getElementById('signedInAs').textContent='บัญชี: '+(user.user_metadata?.username||user.email?.split('@')[0]||'ผู้ใช้');}
+function showSignedIn(user){currentUser=user;document.getElementById('authGate').hidden=true;document.getElementById('appShell').hidden=false;const accountLabel=document.getElementById('signedInAs');if(accountLabel)accountLabel.textContent='บัญชี: '+(user.user_metadata?.username||user.email?.split('@')[0]||'ผู้ใช้');}
 async function afterLogin(user){showSignedIn(user);try{await loadCloudAndMerge(user);subscribeCloud()}catch(e){authMessage('โหลดข้อมูล Cloud ไม่สำเร็จ: '+e.message,true)}}
 function subscribeCloud(){if(!sb||!currentUser)return;if(cloudChannel)sb.removeChannel(cloudChannel);cloudChannel=sb.channel('vn-data-'+currentUser.id).on('postgres_changes',{event:'*',schema:'public',table:'vn_user_data',filter:'user_id=eq.'+currentUser.id},payload=>{if(!payload.new?.payload)return;isApplyingCloud=true;data=normalizeData(payload.new.payload);localStorage.setItem(getUserDataKey(currentUser.id),JSON.stringify(data));renderAll();isApplyingCloud=false;authMessage('ได้รับข้อมูลล่าสุดจากอุปกรณ์อื่นแล้ว ✓')}).subscribe()}
 async function createAccount(){if(!sb){authMessage('ยังไม่ได้ตั้งค่า Supabase ตามคู่มือก่อนครับ',true);return}const c=validateCredentials();if(!c)return;authMessage('กำลังสร้างบัญชี…');const {data:result,error}=await sb.auth.signUp({email:usernameEmail(c.name),password:c.pin,options:{data:{username:c.name}}});if(error){authMessage(error.message,true);return}if(result.session){await afterLogin(result.user)}else{authMessage('สร้างบัญชีแล้ว แต่ต้องปิดการยืนยันอีเมล (Confirm email) ใน Supabase ก่อนจึงจะเข้าสู่ระบบได้',true)}}
 async function loginAccount(){if(!sb){authMessage('ยังไม่ได้ตั้งค่า Supabase ตามคู่มือก่อนครับ',true);return}const c=validateCredentials();if(!c)return;authMessage('กำลังเข้าสู่ระบบ…');const {data:result,error}=await sb.auth.signInWithPassword({email:usernameEmail(c.name),password:c.pin});if(error){authMessage('เข้าสู่ระบบไม่สำเร็จ: '+error.message,true);return}await afterLogin(result.user)}
 async function logoutAccount(){if(sb)await sb.auth.signOut();if(cloudChannel)sb.removeChannel(cloudChannel);currentUser=null;document.getElementById('appShell').hidden=true;document.getElementById('authGate').hidden=false;document.getElementById('authTitle').textContent='เข้าสู่ระบบ';authMessage('ออกจากระบบแล้ว')}
-async function bootAuth(){if(!cloudConfigured()||!window.supabase){document.getElementById('setupNotice').hidden=false;authMessage('ไฟล์ยังรอการตั้งค่า Supabase');return}document.getElementById('setupNotice').hidden=true;sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);const {data:sessionData}=await sb.auth.getSession();if(sessionData.session)await afterLogin(sessionData.session.user);else authMessage('ตั้งค่าพร้อมแล้ว กรุณาเข้าสู่ระบบหรือสร้างบัญชี')}
+async function bootAuth(){if(!cloudConfigured()||!window.supabase){document.getElementById('setupNotice').hidden=false;authMessage('ไฟล์ยังรอการตั้งค่า Supabase');return}document.getElementById('setupNotice').hidden=true;try{sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);const {data:sessionData,error}=await sb.auth.getSession();if(error)throw error;if(sessionData.session)await afterLogin(sessionData.session.user);else authMessage('ตั้งค่าพร้อมแล้ว กรุณาเข้าสู่ระบบหรือสร้างบัญชี')}catch(e){authMessage('เริ่มต้น Supabase ไม่สำเร็จ: '+(e.message||'เกิดข้อผิดพลาด'),true)}}
 function showPage(id){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===id));if(id==='practice')renderPractice();if(id==='vocab')renderWords();window.scrollTo({top:0,behavior:'smooth'})}
 document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.page)));
 function addQuestion(type='choice'){
